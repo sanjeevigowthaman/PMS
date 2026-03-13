@@ -1,17 +1,34 @@
 const db = require("../config/db");
 
-const User = {
+// Create User
+exports.createUser = (data, callback) => {
 
-    createUser: (data, callback) => {
-        const sql = "INSERT INTO users (name,email,password) VALUES (?,?,?)";
-        db.query(sql, [data.name, data.email, data.password], callback);
-    },
+    const sql = "INSERT INTO users (name,email,password) VALUES (?,?,?)";
 
-    getUsers: (callback) => {
-        const sql = "SELECT id,name,email FROM users";
-        db.query(sql, callback);
-    }
+    db.query(
+        sql,
+        [data.name, data.email, data.password],
+        callback
+    );
 
 };
 
-module.exports = User;
+
+// Get Users
+exports.getUsers = (callback) => {
+
+    const sql = "SELECT id,name,email FROM users";
+
+    db.query(sql, callback);
+
+};
+
+
+// Get User By Email (for login)
+exports.getUserByEmail = (email, callback) => {
+
+    const sql = "SELECT * FROM users WHERE email = ?";
+
+    db.query(sql, [email], callback);
+
+};
