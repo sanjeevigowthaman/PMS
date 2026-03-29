@@ -1,18 +1,41 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const authMiddleware = require("../middleware/authMiddleware");
+const userController = require('../controllers/userController');
+const authMiddleware = require('../middleware/authMiddleware');   // ✅ FIXED
+const roleMiddleware = require('../middleware/roleMiddleware');   // ✅ FIXED
 
-const {
-  createUser,
-  getUsers,
-  loginUser
-} = require("../controllers/userController");
+// Profile
+router.get('/profile', authMiddleware, userController.getProfile);
+router.put('/profile', authMiddleware, userController.updateProfile);
 
-router.post("/create", createUser);
+// Admin only
+router.get(
+  '/',
+  authMiddleware,
+  roleMiddleware(['Super Admin', 'Admin', 'Project Head', 'Project Lead', 'Team Member']),
+  userController.getUsers
+);
 
-router.post("/login", loginUser);
+router.post(
+  '/',
+  authMiddleware,
+  roleMiddleware(['Super Admin']),
+  userController.createUser
+);
 
-router.get("/list", authMiddleware, getUsers);
+router.put(
+  '/:id',
+  authMiddleware,
+  roleMiddleware(['Super Admin']),
+  userController.updateUser
+);
+
+router.delete(
+  '/:id',
+  authMiddleware,
+  roleMiddleware(['Super Admin']),
+  userController.deleteUser
+);
 
 module.exports = router;

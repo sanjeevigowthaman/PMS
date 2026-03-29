@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS — Project Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-primary: #0d0f14;
+  --bg-secondary: #13161d;
+  --bg-card: #1a1d27;
+  --bg-card-hover: #1f2333;
+  --sidebar-bg: #0a0c10;
+  --border: #ffffff0f;
+  --border-hover: #ffffff1a;
+  --text-primary: #f0f2f8;
+  --text-secondary: #8b90a7;
+  --text-muted: #555b73;
+  --accent-blue: #4f8ef7;
+  --accent-blue-glow: #4f8ef720;
+  --accent-green: #22d3a5;
+  --accent-green-glow: #22d3a520;
+  --accent-orange: #f59e3f;
+  --accent-orange-glow: #f59e3f20;
+  --accent-red: #f2546a;
+  --accent-red-glow: #f2546a20;
+  --accent-purple: #9b72f7;
+  --accent-purple-glow: #9b72f720;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px #00000040;
+  --shadow-card: 0 4px 24px #00000030;
+  --sidebar-width: 240px;
+  --topbar-height: 64px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  padding: 0 0 24px;
+}
+
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: white;
+  box-shadow: 0 4px 16px var(--accent-blue-glow);
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+
+.logo-text span { color: var(--accent-blue); }
+
+.sidebar-section {
+  padding: 20px 12px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-left: 16px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #4f8ef715, #9b72f710);
+  color: var(--accent-blue);
+  border: 1px solid #4f8ef720;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 3px;
+  background: var(--accent-blue);
+  border-radius: 0 3px 3px 0;
+  margin-left: -8px;
+}
+
+.nav-item i { width: 18px; text-align: center; font-size: 13px; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent-red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.user-profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.user-profile-mini:hover { background: var(--bg-card); }
+
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info-mini { flex: 1; min-width: 0; }
+.user-name-mini { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role-mini { font-size: 11px; color: var(--text-muted); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.breadcrumb span { color: var(--text-secondary); }
+
+.topbar-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  width: 260px;
+  transition: var(--transition);
+}
+
+.topbar-search:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-glow);
+}
+
+.topbar-search i { color: var(--text-muted); font-size: 13px; }
+
+.topbar-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  width: 100%;
+}
+
+.topbar-search input::placeholder { color: var(--text-muted); }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text-secondary);
+  position: relative;
+  font-size: 14px;
+}
+
+.icon-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); border-color: var(--border-hover); }
+
+.notif-dot {
+  position: absolute;
+  top: 7px; right: 7px;
+  width: 7px; height: 7px;
+  background: var(--accent-red);
+  border-radius: 50%;
+  border: 2px solid var(--bg-secondary);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.topbar-user:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+.topbar-user-name { font-size: 13px; font-weight: 600; }
+.topbar-user-role { font-size: 11px; color: var(--text-muted); }
+
+/* ── DASHBOARD CONTENT ── */
+.dashboard {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── OVERVIEW CARDS ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+}
+
+.overview-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--transition);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.overview-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--accent-blue));
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.overview-card:hover { background: var(--bg-card-hover); border-color: var(--border-hover); transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.overview-card:hover::before { opacity: 1; }
+
+.card-icon-wrap {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--icon-bg, var(--accent-blue-glow));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  color: var(--icon-color, var(--accent-blue));
+}
+
+.card-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.card-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: -4px;
+}
+
+.card-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-green);
+}
+
+.card-trend.down { color: var(--accent-red); }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  width: 3px; height: 16px;
+  background: var(--accent-blue);
+  border-radius: 3px;
+}
+
+.section-action {
+  font-size: 12px;
+  color: var(--accent-blue);
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+}
+
+.section-action:hover { opacity: 0.8; }
+
+/* ── CHARTS ROW ── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.5fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pie-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-val { margin-left: auto; font-weight: 600; color: var(--text-primary); }
+
+/* ── MID ROW ── */
+.mid-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+/* ── TABLE ── */
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  text-align: left;
+  padding: 0 12px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg-card-hover); }
+
+tbody td {
+  padding: 13px 12px;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.td-primary { color: var(--text-primary) !important; font-weight: 500; }
+
+.progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: var(--fill-color, var(--accent-blue));
+  transition: width 0.8s ease;
+}
+
+.progress-label { font-size: 11px; font-weight: 600; min-width: 28px; text-align: right; color: var(--text-primary); }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-blue { background: var(--accent-blue-glow); color: var(--accent-blue); }
+.badge-green { background: var(--accent-green-glow); color: var(--accent-green); }
+.badge-orange { background: var(--accent-orange-glow); color: var(--accent-orange); }
+.badge-red { background: var(--accent-red-glow); color: var(--accent-red); }
+.badge-purple { background: var(--accent-purple-glow); color: var(--accent-purple); }
+.badge-muted { background: #ffffff0a; color: var(--text-muted); }
+
+/* ── TASKS PANEL ── */
+.tasks-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.task-stat {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.task-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--stat-color, var(--accent-blue));
+}
+
+.task-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.task-item:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+
+.task-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.task-name { font-size: 13px; font-weight: 500; flex: 1; }
+.task-project { font-size: 11px; color: var(--text-muted); }
+.task-due { font-size: 11px; color: var(--accent-red); font-weight: 600; }
+
+/* ── BOTTOM ROW ── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 16px;
+}
+
+/* ── ACTIVITY LOG ── */
+.activity-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+.activity-item:last-child { border-bottom: none; }
+
+.activity-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.activity-content { flex: 1; }
+.activity-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+.activity-text strong { color: var(--text-primary); font-weight: 600; }
+.activity-text .highlight { color: var(--accent-blue); }
+.activity-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.activity-module {
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ── INVOICE SUMMARY ── */
+.invoice-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.invoice-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.invoice-stat-row:hover { background: var(--bg-card-hover); }
+
+.invoice-stat-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+.invoice-stat-count { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.invoice-stat-amount { font-size: 12px; color: var(--text-muted); margin-left: auto; margin-right: 12px; }
+
+/* ── TEAM PERFORMANCE ── */
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+.team-member:hover { background: var(--bg-card-hover); }
+
+.team-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.team-info { flex: 1; min-width: 0; }
+.team-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-role { font-size: 11px; color: var(--text-muted); }
+
+.team-tasks {
+  text-align: right;
+}
+
+.team-tasks-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+.team-tasks-label { font-size: 10px; color: var(--text-muted); }
+
+.productivity-bar {
+  height: 4px;
+  background: var(--bg-primary);
+  border-radius: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  width: 60px;
+}
+
+.productivity-fill {
+  height: 100%;
+  background: var(--accent-green);
+  border-radius: 4px;
+}
+
+/* ── FILES PANEL ── */
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.file-item:last-child { margin-bottom: 0; }
+.file-item:hover { background: var(--bg-card-hover); }
+
+.file-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.file-size { font-size: 11px; color: var(--text-muted); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 10px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.overview-card { animation: fadeUp 0.4s ease both; }
+.overview-card:nth-child(1) { animation-delay: 0.05s; }
+.overview-card:nth-child(2) { animation-delay: 0.1s; }
+.overview-card:nth-child(3) { animation-delay: 0.15s; }
+.overview-card:nth-child(4) { animation-delay: 0.2s; }
+.overview-card:nth-child(5) { animation-delay: 0.25s; }
+.overview-card:nth-child(6) { animation-delay: 0.3s; }
+.overview-card:nth-child(7) { animation-delay: 0.35s; }
+
+.chart-card, .table-card, .tasks-panel, .activity-item { animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-layer-group"></i></div>
+    <div class="logo-text">PMS<span>.</span></div>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+
+  <div class="nav-item active">
+    <i class="fas fa-gauge-high"></i> Dashboard
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-diagram-project"></i> Projects
+    <span class="nav-badge">12</span>
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-list-check"></i> Tasks
+    <span class="nav-badge" style="background:var(--accent-orange)">5</span>
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-users"></i> Clients
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-user-tie"></i> Users
+  </div>
+
+  <div class="sidebar-section">Finance</div>
+
+  <div class="nav-item">
+    <i class="fas fa-coins"></i> Costing
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-file-invoice-dollar"></i> Invoices
+    <span class="nav-badge" style="background:var(--accent-red)">3</span>
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-chart-bar"></i> Reports
+  </div>
+
+  <div class="sidebar-section">System</div>
+
+  <div class="nav-item">
+    <i class="fas fa-paperclip"></i> Files
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-clock-rotate-left"></i> Activity Logs
+  </div>
+  <div class="nav-item">
+    <i class="fas fa-gear"></i> Settings
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-profile-mini">
+      <div class="avatar">SA</div>
+      <div class="user-info-mini">
+        <div class="user-name-mini">Super Admin</div>
+        <div class="user-role-mini">Administrator</div>
+      </div>
+      <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════
+     MAIN
+════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="breadcrumb">
+        <i class="fas fa-house" style="font-size:10px"></i>
+        <i class="fas fa-chevron-right" style="font-size:9px"></i>
+        <span>Overview</span>
+      </div>
+    </div>
+
+    <div class="topbar-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search projects, tasks, clients…">
+      <span style="font-size:11px;color:var(--text-muted);background:var(--bg-secondary);padding:2px 6px;border-radius:4px;border:1px solid var(--border)">⌘K</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="icon-btn">
+        <i class="fas fa-bell"></i>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="icon-btn"><i class="fas fa-circle-half-stroke"></i></div>
+      <div class="topbar-user">
+        <div class="avatar" style="width:28px;height:28px;font-size:11px">SA</div>
+        <div>
+          <div class="topbar-user-name">Super Admin</div>
+          <div class="topbar-user-role">Administrator</div>
+        </div>
+        <i class="fas fa-chevron-down" style="font-size:10px;color:var(--text-muted)"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD CONTENT -->
+  <div class="dashboard">
+
+    <!-- ── OVERVIEW CARDS ── -->
+    <div class="overview-grid">
+
+      <div class="overview-card" style="--card-accent:var(--accent-blue)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-blue-glow);--icon-color:var(--accent-blue)">
+          <i class="fas fa-diagram-project"></i>
+        </div>
+        <div>
+          <div class="card-value">24</div>
+          <div class="card-label">Total Projects</div>
+        </div>
+        <div class="card-trend"><i class="fas fa-arrow-trend-up"></i> +3 this month</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:var(--accent-green)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-green-glow);--icon-color:var(--accent-green)">
+          <i class="fas fa-play-circle"></i>
+        </div>
+        <div>
+          <div class="card-value">12</div>
+          <div class="card-label">Active Projects</div>
+        </div>
+        <div class="card-trend"><i class="fas fa-arrow-trend-up"></i> +2 this week</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#22d3a5">
+        <div class="card-icon-wrap" style="--icon-bg:#22d3a520;--icon-color:#22d3a5">
+          <i class="fas fa-circle-check"></i>
+        </div>
+        <div>
+          <div class="card-value">8</div>
+          <div class="card-label">Completed</div>
+        </div>
+        <div class="card-trend"><i class="fas fa-arrow-trend-up"></i> +1 this week</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:var(--accent-orange)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-orange-glow);--icon-color:var(--accent-orange)">
+          <i class="fas fa-file-invoice"></i>
+        </div>
+        <div>
+          <div class="card-value">7</div>
+          <div class="card-label">Pending Invoices</div>
+        </div>
+        <div class="card-trend down"><i class="fas fa-circle-exclamation"></i> 3 overdue</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:var(--accent-blue)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-blue-glow);--icon-color:var(--accent-blue)">
+          <i class="fas fa-arrow-trend-up"></i>
+        </div>
+        <div>
+          <div class="card-value" style="font-size:20px">₹8.4L</div>
+          <div class="card-label">Revenue</div>
+        </div>
+        <div class="card-trend"><i class="fas fa-arrow-trend-up"></i> +18% MoM</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:var(--accent-red)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-red-glow);--icon-color:var(--accent-red)">
+          <i class="fas fa-arrow-trend-down"></i>
+        </div>
+        <div>
+          <div class="card-value" style="font-size:20px">₹3.2L</div>
+          <div class="card-label">Expenses</div>
+        </div>
+        <div class="card-trend down"><i class="fas fa-arrow-trend-up"></i> +5% MoM</div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:var(--accent-green)">
+        <div class="card-icon-wrap" style="--icon-bg:var(--accent-green-glow);--icon-color:var(--accent-green)">
+          <i class="fas fa-sack-dollar"></i>
+        </div>
+        <div>
+          <div class="card-value" style="font-size:20px">₹5.2L</div>
+          <div class="card-label">Net Profit</div>
+        </div>
+        <div class="card-trend"><i class="fas fa-arrow-trend-up"></i> +24% MoM</div>
+      </div>
+
+    </div>
+
+    <!-- ── CHARTS ROW ── -->
+    <div class="charts-row">
+
+      <!-- Pie Chart -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Project Status</div>
+        </div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="pieChart"></canvas>
+        </div>
+        <div class="pie-legend">
+          <div class="pie-legend-item"><div class="legend-dot" style="background:#4f8ef7"></div> Active <span class="legend-val">12</span></div>
+          <div class="pie-legend-item"><div class="legend-dot" style="background:#22d3a5"></div> Completed <span class="legend-val">8</span></div>
+          <div class="pie-legend-item"><div class="legend-dot" style="background:#f59e3f"></div> On Hold <span class="legend-val">2</span></div>
+          <div class="pie-legend-item"><div class="legend-dot" style="background:#9b72f7"></div> Planning <span class="legend-val">2</span></div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Revenue vs Expenses</div>
+          <div class="section-action">This Year</div>
+        </div>
+        <div class="chart-wrap" style="height:220px;margin-top:0">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Line Chart -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Budget vs Actual</div>
+        </div>
+        <div class="chart-wrap" style="height:220px;margin-top:0">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── MID ROW ── -->
+    <div class="mid-row">
+
+      <!-- Project Progress Table -->
+      <div class="table-card">
+        <div class="section-header">
+          <div class="section-title">Project Progress</div>
+          <div class="section-action">View All →</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Client</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Budget Used</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-primary">E-Commerce Platform</td>
+              <td>Tech Corp</td>
+              <td><span class="badge badge-blue">Active</span></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:72%;--fill-color:var(--accent-blue)"></div></div>
+                  <span class="progress-label">72%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-orange">₹2.8L / ₹4L</span></td>
+            </tr>
+            <tr>
+              <td class="td-primary">Mobile Banking App</td>
+              <td>FinEdge Ltd</td>
+              <td><span class="badge badge-green">Completed</span></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;--fill-color:var(--accent-green)"></div></div>
+                  <span class="progress-label">100%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-green">₹5L / ₹5L</span></td>
+            </tr>
+            <tr>
+              <td class="td-primary">HR Management System</td>
+              <td>Nexus Group</td>
+              <td><span class="badge badge-orange">On Hold</span></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:38%;--fill-color:var(--accent-orange)"></div></div>
+                  <span class="progress-label">38%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-muted">₹1.2L / ₹3.5L</span></td>
+            </tr>
+            <tr>
+              <td class="td-primary">POS System</td>
+              <td>RetailX</td>
+              <td><span class="badge badge-blue">Active</span></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:55%;--fill-color:var(--accent-blue)"></div></div>
+                  <span class="progress-label">55%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-orange">₹1.9L / ₹3L</span></td>
+            </tr>
+            <tr>
+              <td class="td-primary">Website Redesign</td>
+              <td>BrandCo</td>
+              <td><span class="badge badge-red">Overdue</span></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:88%;--fill-color:var(--accent-red)"></div></div>
+                  <span class="progress-label">88%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-red">₹2.1L / ₹2L</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tasks Panel -->
+      <div class="tasks-panel">
+        <div class="section-header">
+          <div class="section-title">Tasks Overview</div>
+          <div class="section-action">View All</div>
+        </div>
+
+        <div class="task-stat-grid">
+          <div class="task-stat" style="--stat-color:var(--accent-red)">
+            <div class="task-stat-num">5</div>
+            <div class="task-stat-label">Due Today</div>
+          </div>
+          <div class="task-stat" style="--stat-color:var(--accent-orange)">
+            <div class="task-stat-num">3</div>
+            <div class="task-stat-label">Overdue</div>
+          </div>
+          <div class="task-stat" style="--stat-color:var(--accent-blue)">
+            <div class="task-stat-num">14</div>
+            <div class="task-stat-label">In Progress</div>
+          </div>
+          <div class="task-stat" style="--stat-color:var(--accent-green)">
+            <div class="task-stat-num">28</div>
+            <div class="task-stat-label">Completed</div>
+          </div>
+        </div>
+
+        <div class="task-item">
+          <div class="task-dot" style="background:var(--accent-red)"></div>
+          <div style="flex:1">
+            <div class="task-name">Fix payment gateway bug</div>
+            <div class="task-project">E-Commerce Platform</div>
+          </div>
+          <div class="task-due">Today</div>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:var(--accent-orange)"></div>
+          <div style="flex:1">
+            <div class="task-name">UI review for dashboard</div>
+            <div class="task-project">HR Management System</div>
+          </div>
+          <div class="task-due" style="color:var(--accent-orange)">Tomorrow</div>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:var(--accent-blue)"></div>
+          <div style="flex:1">
+            <div class="task-name">API integration testing</div>
+            <div class="task-project">Mobile Banking App</div>
+          </div>
+          <div class="task-due" style="color:var(--text-muted)">Mar 22</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── BOTTOM ROW ── -->
+    <div class="bottom-row">
+
+      <!-- Activity Logs -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Activity Logs</div>
+          <div class="section-action">View All →</div>
+        </div>
+        <div style="margin-top:8px">
+
+          <div class="activity-item">
+            <div class="activity-avatar">AR</div>
+            <div class="activity-content">
+              <div class="activity-text"><strong>Arun R.</strong> updated task status from <span class="highlight">Pending → Completed</span></div>
+              <div class="activity-time">2 mins ago · <span class="badge badge-blue" style="padding:1px 6px;font-size:10px">Task</span></div>
+            </div>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-avatar" style="background:linear-gradient(135deg,var(--accent-green),var(--accent-blue))">PM</div>
+            <div class="activity-content">
+              <div class="activity-text"><strong>Priya M.</strong> created invoice <span class="highlight">INV-2026-031</span> for Tech Corp</div>
+              <div class="activity-time">18 mins ago · <span class="badge badge-purple" style="padding:1px 6px;font-size:10px">Invoice</span></div>
+            </div>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-avatar" style="background:linear-gradient(135deg,var(--accent-orange),var(--accent-red))">RK</div>
+            <div class="activity-content">
+              <div class="activity-text"><strong>Ravi K.</strong> uploaded file <span class="highlight">wireframes_v3.pdf</span> to POS System</div>
+              <div class="activity-time">1 hr ago · <span class="badge badge-orange" style="padding:1px 6px;font-size:10px">File</span></div>
+            </div>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-avatar" style="background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue))">SK</div>
+            <div class="activity-content">
+              <div class="activity-text"><strong>Sunita K.</strong> added cost entry <span class="highlight">Labour — ₹45,000</span> to HR System</div>
+              <div class="activity-time">2 hrs ago · <span class="badge badge-green" style="padding:1px 6px;font-size:10px">Costing</span></div>
+            </div>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-avatar" style="background:linear-gradient(135deg,#f59e3f,#f2546a)">MJ</div>
+            <div class="activity-content">
+              <div class="activity-text"><strong>Mohan J.</strong> created project <span class="highlight">Inventory Management</span></div>
+              <div class="activity-time">4 hrs ago · <span class="badge badge-muted" style="padding:1px 6px;font-size:10px">Project</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Invoice Summary -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Invoice Summary</div>
+          <div class="section-action">View All</div>
+        </div>
+        <div class="invoice-stats">
+          <div class="invoice-stat-row">
+            <div class="invoice-stat-left">
+              <span class="badge badge-muted">Draft</span>
+            </div>
+            <span class="invoice-stat-amount">₹1.2L</span>
+            <div class="invoice-stat-count">4</div>
+          </div>
+          <div class="invoice-stat-row">
+            <div class="invoice-stat-left">
+              <span class="badge badge-blue">Sent</span>
+            </div>
+            <span class="invoice-stat-amount">₹3.4L</span>
+            <div class="invoice-stat-count">7</div>
+          </div>
+          <div class="invoice-stat-row">
+            <div class="invoice-stat-left">
+              <span class="badge badge-purple">Approved</span>
+            </div>
+            <span class="invoice-stat-amount">₹2.1L</span>
+            <div class="invoice-stat-count">5</div>
+          </div>
+          <div class="invoice-stat-row">
+            <div class="invoice-stat-left">
+              <span class="badge badge-green">Paid</span>
+            </div>
+            <span class="invoice-stat-amount">₹8.4L</span>
+            <div class="invoice-stat-count">18</div>
+          </div>
+          <div class="invoice-stat-row">
+            <div class="invoice-stat-left">
+              <span class="badge badge-red">Overdue</span>
+            </div>
+            <span class="invoice-stat-amount">₹0.9L</span>
+            <div class="invoice-stat-count">3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Performance -->
+      <div class="chart-card">
+        <div class="section-header">
+          <div class="section-title">Team Performance</div>
+        </div>
+        <div class="team-list">
+          <div class="team-member">
+            <div class="team-avatar" style="background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple))">AR</div>
+            <div class="team-info">
+              <div class="team-name">Arun R.</div>
+              <div class="team-role">Lead Developer</div>
+              <div class="productivity-bar"><div class="productivity-fill" style="width:92%"></div></div>
+            </div>
+            <div class="team-tasks">
+              <div class="team-tasks-num">28</div>
+              <div class="team-tasks-label">tasks done</div>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:linear-gradient(135deg,var(--accent-green),#4f8ef7)">PM</div>
+            <div class="team-info">
+              <div class="team-name">Priya M.</div>
+              <div class="team-role">UI Designer</div>
+              <div class="productivity-bar"><div class="productivity-fill" style="width:78%"></div></div>
+            </div>
+            <div class="team-tasks">
+              <div class="team-tasks-num">21</div>
+              <div class="team-tasks-label">tasks done</div>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:linear-gradient(135deg,var(--accent-orange),var(--accent-red))">RK</div>
+            <div class="team-info">
+              <div class="team-name">Ravi K.</div>
+              <div class="team-role">Backend Dev</div>
+              <div class="productivity-bar"><div class="productivity-fill" style="width:65%"></div></div>
+            </div>
+            <div class="team-tasks">
+              <div class="team-tasks-num">17</div>
+              <div class="team-tasks-label">tasks done</div>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue))">SK</div>
+            <div class="team-info">
+              <div class="team-name">Sunita K.</div>
+              <div class="team-role">QA Engineer</div>
+              <div class="productivity-bar"><div class="productivity-fill" style="width:55%"></div></div>
+            </div>
+            <div class="team-tasks">
+              <div class="team-tasks-num">14</div>
+              <div class="team-tasks-label">tasks done</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── RECENT FILES ── -->
+    <div class="table-card">
+      <div class="section-header">
+        <div class="section-title">Recent Files</div>
+        <div class="section-action">View All →</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Project</th>
+            <th>Uploaded By</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="file-icon" style="background:#f2546a20;color:#f2546a;width:28px;height:28px;font-size:12px"><i class="fas fa-file-pdf"></i></div>
+                <span class="td-primary">wireframes_v3.pdf</span>
+              </div>
+            </td>
+            <td>POS System</td>
+            <td>Ravi K.</td>
+            <td><span class="badge badge-red">PDF</span></td>
+            <td>2.4 MB</td>
+            <td>Mar 18, 2026</td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="file-icon" style="background:#4f8ef720;color:#4f8ef7;width:28px;height:28px;font-size:12px"><i class="fas fa-file-word"></i></div>
+                <span class="td-primary">project_scope.docx</span>
+              </div>
+            </td>
+            <td>E-Commerce Platform</td>
+            <td>Arun R.</td>
+            <td><span class="badge badge-blue">DOCX</span></td>
+            <td>845 KB</td>
+            <td>Mar 17, 2026</td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="file-icon" style="background:#22d3a520;color:#22d3a5;width:28px;height:28px;font-size:12px"><i class="fas fa-file-excel"></i></div>
+                <span class="td-primary">budget_breakdown.xlsx</span>
+              </div>
+            </td>
+            <td>HR Management System</td>
+            <td>Sunita K.</td>
+            <td><span class="badge badge-green">XLSX</span></td>
+            <td>1.1 MB</td>
+            <td>Mar 16, 2026</td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="file-icon" style="background:#9b72f720;color:#9b72f7;width:28px;height:28px;font-size:12px"><i class="fas fa-file-image"></i></div>
+                <span class="td-primary">homepage_mockup.png</span>
+              </div>
+            </td>
+            <td>Website Redesign</td>
+            <td>Priya M.</td>
+            <td><span class="badge badge-purple">PNG</span></td>
+            <td>3.8 MB</td>
+            <td>Mar 15, 2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /dashboard -->
+</main>
+
+<script>
+// ── PIE CHART ──
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Active', 'Completed', 'On Hold', 'Planning'],
+    datasets: [{
+      data: [12, 8, 2, 2],
+      backgroundColor: ['#4f8ef7', '#22d3a5', '#f59e3f', '#9b72f7'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1a1d27',
+        borderColor: '#ffffff0f',
+        borderWidth: 1,
+        titleColor: '#f0f2f8',
+        bodyColor: '#8b90a7',
+        padding: 10,
+        cornerRadius: 8
+      }
+    }
+  }
+});
+
+// ── BAR CHART ──
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    datasets: [
+      {
+        label: 'Revenue',
+        data: [420000, 380000, 510000, 460000, 530000, 490000, 620000, 580000, 710000, 650000, 840000, 920000],
+        backgroundColor: '#4f8ef730',
+        borderColor: '#4f8ef7',
+        borderWidth: 1.5,
+        borderRadius: 5,
+        borderSkipped: false
+      },
+      {
+        label: 'Expenses',
+        data: [180000, 160000, 210000, 190000, 220000, 200000, 250000, 230000, 280000, 260000, 320000, 350000],
+        backgroundColor: '#f2546a30',
+        borderColor: '#f2546a',
+        borderWidth: 1.5,
+        borderRadius: 5,
+        borderSkipped: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: '#8b90a7', font: { family: 'DM Sans', size: 11 }, boxWidth: 10, boxHeight: 10 }
+      },
+      tooltip: {
+        backgroundColor: '#1a1d27',
+        borderColor: '#ffffff0f',
+        borderWidth: 1,
+        titleColor: '#f0f2f8',
+        bodyColor: '#8b90a7',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          label: ctx => ` ₹${(ctx.raw/100000).toFixed(1)}L`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: '#ffffff05' }, ticks: { color: '#555b73', font: { size: 11 } } },
+      y: { grid: { color: '#ffffff07' }, ticks: { color: '#555b73', font: { size: 11 }, callback: v => `₹${v/100000}L` } }
+    }
+  }
+});
+
+// ── LINE CHART ──
+const lineCtx = document.getElementById('lineChart').getContext('2d');
+new Chart(lineCtx, {
+  type: 'line',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [
+      {
+        label: 'Budget',
+        data: [500000, 500000, 500000, 500000, 500000, 500000],
+        borderColor: '#9b72f7',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        tension: 0
+      },
+      {
+        label: 'Actual Cost',
+        data: [120000, 280000, 420000, 390000, 450000, 510000],
+        borderColor: '#22d3a5',
+        borderWidth: 2,
+        backgroundColor: '#22d3a510',
+        fill: true,
+        pointBackgroundColor: '#22d3a5',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.4
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: '#8b90a7', font: { family: 'DM Sans', size: 11 }, boxWidth: 10, boxHeight: 10 }
+      },
+      tooltip: {
+        backgroundColor: '#1a1d27',
+        borderColor: '#ffffff0f',
+        borderWidth: 1,
+        titleColor: '#f0f2f8',
+        bodyColor: '#8b90a7',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          label: ctx => ` ₹${(ctx.raw/100000).toFixed(1)}L`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: '#ffffff05' }, ticks: { color: '#555b73', font: { size: 11 } } },
+      y: { grid: { color: '#ffffff07' }, ticks: { color: '#555b73', font: { size: 11 }, callback: v => `₹${v/100000}L` } }
+    }
+  }
+});
+
+// ── NAV INTERACTION ──
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
